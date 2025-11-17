@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CRACK MNC — 6-Month Study Planner</title>
+<style>
+  :root{
+    --bg:#0f1724; /* dark blue */
+    --card:#0b1220;
+    --muted:#9aa7bf;
+    --accent:#7c3aed; /* violet */
+    --accent-2:#06b6d4; /* teal */
+    --glass: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.02);
+    --success: #10b981;
+    --danger: #ef4444;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#071024 0%, #081229 60%);color:#e6eef8;}
+  .app{
+    max-width:1200px;
+    margin:28px auto;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;
+    padding:18px;
+    box-shadow: 0 10px 30px rgba(2,6,23,0.7);
+    display:grid;
+    grid-template-columns: 360px 1fr;
+    gap:18px;
+    min-height:600px;
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  /* Header */
+  .header{
+    grid-column: 1 / -1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:6px;
+  }
+  .title {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo {
+    width:56px;height:56px;border-radius:10px;
+    display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 6px 24px rgba(124,58,237,0.18);
+    font-weight:700;
+    color:white;
+    font-size:14px;
+  }
+  h1{margin:0;font-size:20px;letter-spacing:0.2px}
+  p.sub{margin:0;color:var(--muted);font-size:13px}
+
+  /* Left column (list) */
+  .sidebar{
+    background: linear-gradient(180deg,var(--glass), var(--glass-2));
+    border-radius:10px;
+    padding:12px;
+    border: 1px solid rgba(255,255,255,0.025);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    min-height:480px;
+  }
+  .controls{display:flex;gap:8px;align-items:center}
+  .search{
+    flex:1;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    background:rgba(255,255,255,0.02);
+    border-radius:8px;
+    padding:8px;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .search input{background:transparent;border:0;outline:none;color:var(--muted);width:100%}
+  .filter, .btn {background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer}
+  .filter.active{border-color:rgba(124,58,237,0.6);box-shadow:0 6px 18px rgba(124,58,237,0.06);color:#e9e7ff}
+  .small{font-size:12px;padding:6px 8px}
+
+  .progresswrap{display:flex;gap:10px;align-items:center;padding:8px}
+  .progressbar{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;flex:1;overflow:hidden}
+  .progressbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:40%;border-radius:999px;transition:width 350ms ease}
+  .progresstext{font-size:12px;color:var(--muted);min-width:72px;text-align:right}
+
+  .daylist{overflow:auto;padding-right:6px}
+  .day {
+    display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent;
+  }
+  .day:hover{background:rgba(255,255,255,0.01)}
+  .day.active{background:linear-gradient(90deg, rgba(124,58,237,0.12), rgba(6,182,212,0.04)); border-color: rgba(124,58,237,0.12)}
+  .day .left{width:64px;height:48px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#061225}
+  .chip{font-size:11px;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);color:var(--muted)}
+  .done{background:linear-gradient(90deg,var(--success), #34d399); color:#062018;border-radius:8px;padding:6px 8px;font-weight:600}
+
+  /* Right column (detail) */
+  .detail{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:10px;padding:18px;border: 1px solid rgba(255,255,255,0.025);
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .daytitle{font-size:18px;margin:0}
+  .tag{font-size:12px;color:var(--muted)}
+  .controls-row{display:flex;gap:8px;align-items:center}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;color:white;padding:10px 14px;border-radius:10px;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+  .detail .section{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.01)}
+  .section h3{margin:0 0 8px 0;font-size:14px}
+  .section ul{margin:0;padding-left:18px;color:var(--muted)}
+  .section p{margin:0;color:var(--muted)}
+
+  .footer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+  .count{font-weight:700;color:#e8f2ff}
+
+  /* Responsive */
+  @media (max-width:900px){
+    .app{grid-template-columns: 1fr; padding:12px}
+    .sidebar{order:2}
+    .detail{order:1}
+    .header{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="CRACK MNC planner">
+  <div class="header">
+    <div class="title">
+      <div class="logo">CM</div>
+      <div>
+        <h1>CRACK MNC</h1>
+        <p class="sub">6-Month day-wise plan — Full-Stack, DSA, System Design & CSE core</p>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="chip" id="stats-completed">Completed: <span class="count">0</span></div>
+      <button class="btn small" id="exportCsv" title="Export current plan">Export CSV</button>
+      <button class="btn small" id="resetProgress" title="Reset progress">Reset</button>
+    </div>
+  </div>
+
+  <aside class="sidebar" aria-label="Day list and controls">
+    <div class="controls">
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.7"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input type="text" id="q" placeholder="Search day # or keyword (e.g. 'React')" aria-label="Search"/>
+      </div>
+      <div class="filter" id="filterAll">All</div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <!-- filters -->
+      <button class="filter" data-filter="all">All</button>
+      <button class="filter" data-filter="DSA">DSA</button>
+      <button class="filter" data-filter="DBMS">DBMS</button>
+      <button class="filter" data-filter="OS">OS</button>
+      <button class="filter" data-filter="CN">CN</button>
+      <button class="filter" data-filter="SystemDesign">SystemDesign</button>
+      <button class="filter" data-filter="LLD">LLD</button>
+      <button class="filter" data-filter="Frontend">Frontend</button>
+      <button class="filter" data-filter="Backend">Backend</button>
+      <button class="filter" data-filter="Projects">Projects</button>
+      <button class="filter" data-filter="DevOps">DevOps</button>
+      <button class="filter" data-filter="Mocks">Mocks</button>
+    </div>
+
+    <div class="progresswrap" aria-hidden="true">
+      <div style="font-size:13px;color:var(--muted)">Progress</div>
+      <div class="progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+        <i id="progressFill"></i>
+      </div>
+      <div class="progresstext" id="progressText">0%</div>
+    </div>
+
+    <div class="daylist" id="daylist" tabindex="0" aria-label="Days list">
+      <!-- days injected by JS -->
+    </div>
+  </aside>
+
+  <main class="detail" id="detail" aria-live="polite">
+    <div class="meta">
+      <div>
+        <h2 class="daytitle" id="detailTitle">Select a day →</h2>
+        <div class="tag" id="detailTag">Week — Overview</div>
+      </div>
+      <div class="controls-row">
+        <button class="btn primary" id="markDone">Mark Complete</button>
+        <button class="btn ghost" id="prevDay">Prev</button>
+        <button class="btn ghost" id="nextDay">Next</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>What this day covers</h3>
+      <p id="detailWhat" class="tag">Pick any day from left to see details.</p>
+    </div>
+
+    <div class="section">
+      <h3>How to practice</h3>
+      <ul id="detailHow">
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3>Quick links & tips</h3>
+      <ul id="detailLinks">
+        <li class="tag">Search YouTube for the main topic (e.g. "KMP algorithm tutorial")</li>
+        <li class="tag">Use LeetCode / GfG for practice problems</li>
+        <li class="tag">Record yourself explaining solutions for 5 minutes</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <div>Plan: <strong>6 months / 180 days</strong></div>
+      <div>Selected: <span id="selectedCounter">—</span></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/*
+  Generate a 180-day plan programmatically by mapping day ranges to topics.
+  The data model: {day, week, focus, title, what, how[] }
+*/
+
+(function(){
+  const plan = [];
+  function pushRange(start,end,focus,renderer){
+    for(let d=start; d<=end; d++){
+      const week = Math.ceil(d/7);
+      const base = renderer(d);
+      plan.push(Object.assign({day:d, week, focus}, base));
+    }
+  }
+
+  // Month 1 — DSA Foundations (Days 1-28)
+  pushRange(1,7,"DSA", d => ({ title:`Day ${d} — Arrays & Complexity`, what:`Time & space complexity, Big-O, arrays, sliding window, two-pointers.`, how:[
+    "Solve 3 array problems (easy→medium).",
+    "Practice sliding-window and two-pointer patterns.",
+    "Write complexity analysis for each solution."
+  ]}));
+  pushRange(8,14,"DSA", d => ({ title:`Day ${d} — Strings`, what:`String basics, KMP, pattern matching, palindromes.`, how:[
+    "Implement KMP or use library and solve 2 pattern problems.",
+    "Practice palindrome / substring tasks."
+  ]}));
+  pushRange(15,21,"DSA", d => ({ title:`Day ${d} — Linked Lists`, what:`Singly/doubly/circular lists, slow-fast pointers, reverse list.`, how:[
+    "Implement reverse (iterative & recursive).",
+    "Solve cycle detection and merge problems."
+  ]}));
+  pushRange(22,28,"DSA", d => ({ title:`Day ${d} — Stacks & Queues`, what:`Stack/queue/deque, monotonic stack, next greater element.`, how:[
+    "Solve monotonic stack problems.",
+    "Implement deque-based sliding-window max."
+  ]}));
+
+  // Month 2 — Trees/Advanced DS/Graphs/DP (29-56)
+  pushRange(29,35,"DSA", d => ({ title:`Day ${d} — Trees`, what:`Binary tree traversals, BST ops, LCA, serialization.`, how:[
+    "Practice inorder, preorder, postorder (rec & iter).",
+    "Solve LCA and path-sum problems."
+  ]}));
+  pushRange(36,42,"DSA", d => ({ title:`Day ${d} — Advanced Trees`, what:`Trie, segment tree, fenwick, tree DP.`, how:[
+    "Build trie for prefix queries.",
+    "Implement Fenwick tree / segment tree for range queries."
+  ]}));
+  pushRange(43,49,"DSA", d => ({ title:`Day ${d} — Graphs`, what:`BFS/DFS, Dijkstra, topo sort, MST, union-find.`, how:[
+    "Solve shortest-path and MST problems.",
+    "Practice union-find for connectivity."
+  ]}));
+  pushRange(50,56,"DSA", d => ({ title:`Day ${d} — Dynamic Programming`, what:`Memoization/tabulation, LIS, knapsack, grid DP, tree DP.`, how:[
+    "Start small (fib, knapsack), progress to medium DP.",
+    "Maintain pattern notes (state, transition, base)."
+  ]}));
+
+  // Month 3 — DBMS, OS, CN (57-84)
+  pushRange(57,63,"DBMS", d => ({ title:`Day ${d} — DBMS Fundamentals`, what:`ER models, normalization, keys, indexing, ACID.`, how:[
+    "Draw ER for a small app.",
+    "Normalize one sample schema to 3NF."
+  ]}));
+  pushRange(64,70,"DBMS", d => ({ title:`Day ${d} — SQL Master`, what:`Joins, group by, window functions, stored procedures.`, how:[
+    "Write complex JOIN queries.",
+    "Practice window functions for analytics."
+  ]}));
+  pushRange(71,77,"OS", d => ({ title:`Day ${d} — Operating Systems`, what:`Processes, threads, scheduling, deadlock, memory management.`, how:[
+    "Implement producer-consumer in chosen language.",
+    "Study scheduling algorithms and their tradeoffs."
+  ]}));
+  pushRange(78,84,"CN", d => ({ title:`Day ${d} — Computer Networks`, what:`OSI/TCP-IP, IP addressing, TCP vs UDP, HTTP/HTTPS, DNS, CORS.`, how:[
+    "Explain 3-way handshake in writing.",
+    "Read about HTTP headers and CORS examples."
+  ]}));
+
+  // Month 4 — System Design & LLD (85-112)
+  pushRange(85,91,"SystemDesign", d => ({ title:`Day ${d} — System Design Basics`, what:`CAP, load balancing, caching, CDNs, queues.`, how:[
+    "Sketch high-level diagrams for small systems.",
+    "Practice capacity reasoning exercises."
+  ]}));
+  pushRange(92,98,"SystemDesign", d => ({ title:`Day ${d} — Data Architecture`, what:`Sharding, replication, consistency models, SQL vs NoSQL.`, how:[
+    "Design a sharded schema for a read-heavy app.",
+    "Discuss consistency trade-offs."
+  ]}));
+  pushRange(99,105,"SystemDesign", d => ({ title:`Day ${d} — Case Studies`, what:`URL shortener, feed, chat, notifications, file upload.`, how:[
+    "For one system, draw components and dataflow.",
+    "Estimate throughput & storage."
+  ]}));
+  pushRange(106,112,"LLD", d => ({ title:`Day ${d} — Low-Level Design`, what:`SOLID, patterns, LLD case studies (parking, library).`, how:[
+    "Design class diagrams for a small system.",
+    "Implement small LLD module with unit tests."
+  ]}));
+
+  // Month 5 — Frontend, React, Backend (113-140)
+  pushRange(113,120,"Frontend", d => ({ title:`Day ${d} — Frontend Basics`, what:`HTML, CSS, Flexbox, Grid, JS fundamentals.`, how:[
+    "Build small static page each day.",
+    "Practice responsive layouts."
+  ]}));
+  pushRange(121,130,"Frontend", d => ({ title:`Day ${d} — React`, what:`Components, props, hooks, state, router, redux basics.`, how:[
+    "Build a small React feature (form/auth).",
+    "Learn hooks and optimize render paths."
+  ]}));
+  pushRange(131,140,"Backend", d => ({ title:`Day ${d} — Backend`, what:`Node/Express or your stack, REST, auth, DB integration.`, how:[
+    "Implement REST endpoints with auth and tests.",
+    "Practice error handling and pagination."
+  ]}));
+
+  // Month 6 — Projects, DevOps, Mocks (141-180)
+  pushRange(141,150,"Projects", d => ({ title:`Day ${d} — Full-Stack Project 1`, what:`Plan, build, test, deploy a full-stack app (auth + CRUD).`, how:[
+    "Design API & DB schema.",
+    "Implement one feature per day and test it."
+  ]}));
+  pushRange(151,160,"Projects", d => ({ title:`Day ${d} — Full-Stack Project 2`, what:`Second end-to-end project & polish (search, notifications).`, how:[
+    "Add advanced features (search, file upload).",
+    "Optimize & write README + demo video."
+  ]}));
+  pushRange(161,170,"DevOps", d => ({ title:`Day ${d} — DevOps & Cloud`, what:`Git, Docker, CI/CD, GitHub Actions, basic AWS (EC2/S3).`, how:[
+    "Containerize your app and deploy to free cloud.",
+    "Add simple CI that runs tests on push."
+  ]}));
+  pushRange(171,180,"Mocks", d => ({ title:`Day ${d} — Mocks & Apply`, what:`DSA/SystemDesign/Behavioral mocks & job applications.`, how:[
+    "Take timed mocks and collect feedback.",
+    "Refine resume and apply to roles."
+  ]}));
+
+  // local storage load for completed days
+  const completedRaw = localStorage.getItem('cm_completed') || '{}';
+  const completed = JSON.parse(completedRaw);
+
+  // expose plan & helpers
+  window.CM = {
+    plan,
+    completed,
+    saveCompleted: function(){
+      localStorage.setItem('cm_completed', JSON.stringify(this.completed));
+    }
+  };
+})();
+
+// UI logic
+(function(){
+  const { plan } = window.CM;
+  const daylist = document.getElementById('daylist');
+  const q = document.getElementById('q');
+  const filterButtons = document.querySelectorAll('.filter[data-filter]');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const statsCompleted = document.querySelector('#stats-completed .count') || document.querySelector('#stats-completed span');
+  const detailTitle = document.getElementById('detailTitle');
+  const detailTag = document.getElementById('detailTag');
+  const detailWhat = document.getElementById('detailWhat');
+  const detailHow = document.getElementById('detailHow');
+  const detailLinks = document.getElementById('detailLinks');
+  const selectedCounter = document.getElementById('selectedCounter');
+  const markDone = document.getElementById('markDone');
+  const prevDayBtn = document.getElementById('prevDay');
+  const nextDayBtn = document.getElementById('nextDay');
+  const exportCsv = document.getElementById('exportCsv');
+  const resetProgress = document.getElementById('resetProgress');
+
+  let selectedDay = null;
+  let currentFilter = 'all';
+
+  // render list
+  function renderList(filterText='', filterTag='all'){
+    daylist.innerHTML = '';
+    const qText = filterText.trim().toLowerCase();
+    const filtered = plan.filter(item => {
+      if(filterTag !== 'all' && item.focus.toLowerCase() !== filterTag.toLowerCase()) return false;
+      if(!qText) return true;
+      // allow search by day number or keyword inside title/what/how text
+      if(String(item.day).includes(qText)) return true;
+      if(item.title.toLowerCase().includes(qText)) return true;
+      if(item.what.toLowerCase().includes(qText)) return true;
+      if(item.how.join(' ').toLowerCase().includes(qText)) return true;
+      return false;
+    });
+
+    // group by week header
+    let lastWeek = -1;
+    for(const item of filtered){
+      if(item.week !== lastWeek){
+        lastWeek = item.week;
+        const hdr = document.createElement('div');
+        hdr.style.margin = '8px 0 4px 0';
+        hdr.style.color = 'var(--muted)';
+        hdr.style.fontSize = '12px';
+        hdr.textContent = `Week ${item.week}`;
+        daylist.appendChild(hdr);
+      }
+
+      const el = document.createElement('div');
+      el.className = 'day';
+      el.dataset.day = item.day;
+      const completed = !!window.CM.completed[item.day];
+      el.innerHTML = `
+        <div class="left" style="background:${completed ? 'linear-gradient(90deg,#34d399,#10b981)' : 'linear-gradient(90deg, rgba(255,255,255,0.98), rgba(255,255,255,0.98))'}; color:${completed ? '#042018' : '#041022'}">
+          ${item.day}
+        </div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+            <div style="font-weight:600;font-size:13px">${item.title}</div>
+            <div style="font-size:12px;color:var(--muted)">${item.focus}</div>
+          </div>
+          <div style="color:var(--muted);font-size:12px;margin-top:6px">${item.what}</div>
+        </div>
+      `;
+      if(selectedDay === item.day) el.classList.add('active');
+      el.addEventListener('click',()=>selectDay(item.day));
+      daylist.appendChild(el);
+    }
+
+    updateProgress();
+  }
+
+  function selectDay(day){
+    selectedDay = day;
+    const item = plan.find(p=>p.day===day);
+    if(!item) return;
+    // update detail panel
+    detailTitle.textContent = `${item.title}`;
+    detailTag.textContent = `${item.focus} • Week ${item.week}`;
+    detailWhat.textContent = item.what;
+    detailHow.innerHTML = '';
+    item.how.forEach(h=>{
+      const li = document.createElement('li');
+      li.textContent = h;
+      detailHow.appendChild(li);
+    });
+    selectedCounter.textContent = `Day ${item.day}`;
+    // update mark button
+    if(window.CM.completed[item.day]){
+      markDone.textContent = 'Mark Incomplete';
+      markDone.classList.add('done');
+    } else {
+      markDone.textContent = 'Mark Complete';
+      markDone.classList.remove('done');
+    }
+
+    // highlight in list
+    document.querySelectorAll('.day').forEach(d=>d.classList.remove('active'));
+    const el = document.querySelector(`.day[data-day='${day}']`);
+    if(el) el.classList.add('active');
+  }
+
+  function updateProgress(){
+    const total = plan.length;
+    const done = Object.keys(window.CM.completed).filter(k=>window.CM.completed[k]).length;
+    const pct = Math.round((done/total)*100);
+    progressFill.style.width = pct + '%';
+    progressText.textContent = pct + '%';
+    // stats show integer
+    const statCounter = document.querySelector('#stats-completed .count') || document.querySelector('#stats-completed');
+    if(statCounter) statCounter.textContent = `${done}/${total}`;
+  }
+
+  // mark complete/incomplete
+  markDone.addEventListener('click', ()=>{
+    if(!selectedDay) return alert('Select a day first');
+    if(window.CM.completed[selectedDay]){
+      delete window.CM.completed[selectedDay];
+    } else {
+      window.CM.completed[selectedDay] = true;
+    }
+    window.CM.saveCompleted();
+    selectDay(selectedDay);
+    renderList(q.value, currentFilter);
+  });
+
+  // prev/next
+  prevDayBtn.addEventListener('click', ()=>{
+    if(!selectedDay){ selectDay(1); return; }
+    const next = Math.max(1, selectedDay - 1);
+    selectDay(next);
+    document.querySelector(`.day[data-day='${next}']`)?.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  nextDayBtn.addEventListener('click', ()=>{
+    if(!selectedDay){ selectDay(1); return; }
+    const next = Math.min(180, selectedDay + 1);
+    selectDay(next);
+    document.querySelector(`.day[data-day='${next}']`)?.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  // search
+  q.addEventListener('input', ()=> renderList(q.value, currentFilter));
+
+  // filter buttons
+  filterButtons.forEach(btn=>{
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter || 'all';
+      renderList(q.value, currentFilter);
+    });
+  });
+
+  // export CSV
+  exportCsv.addEventListener('click', ()=>{
+    const header = ['Day','Week','Focus','Title','What','How','Completed'];
+    const rows = [header.join(',')];
+    plan.forEach(item=>{
+      const how = `"${item.how.join(' | ').replace(/\"/g,'""')}"`;
+      const what = `"${String(item.what).replace(/\"/g,'""')}"`;
+      const line = [item.day,item.week,item.focus, `"${item.title.replace(/\"/g,'""')}"`, what, how, window.CM.completed[item.day] ? 'TRUE' : 'FALSE'];
+      rows.push(line.join(','));
+    });
+    const csv = rows.join('\\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'crack-mnc-plan-180.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  // reset progress
+  resetProgress.addEventListener('click', ()=>{
+    if(confirm('Reset all completion marks?')) {
+      window.CM.completed = {};
+      window.CM.saveCompleted();
+      renderList(q.value, currentFilter);
+      alert('Progress reset.');
+    }
+  });
+
+  // keyboard navigation: j/k for next/prev
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'j') nextDayBtn.click();
+    if(e.key === 'k') prevDayBtn.click();
+  });
+
+  // initial render
+  renderList();
+  // select day 1 by default
+  selectDay(1);
+
+})();
+</script>
+</body>
+</html>
